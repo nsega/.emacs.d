@@ -68,6 +68,19 @@ This guide covers all key bindings, workflows, and tips for navigating code effe
 
 **Fallback:** dumb-jump for non-LSP languages
 
+### Lean 4 (lean4-mode)
+
+Opening a `.lean` file starts the Lean server (`lake serve`) through lsp-mode, which lean4-mode requires. Other languages stay on Eglot. The first time you open a file in a new Lake project, lsp-mode asks how to import the project root: press `i`.
+
+| Key Binding | Description |
+|-------------|-------------|
+| `C-c C-i` | Toggle the goal view (`*Lean Goal*`: goals and messages at point) |
+| `C-c C-d` | Reload imports after an imported file changed |
+| `C-c C-k` | Show how to type the symbol at point |
+| `\` + name | Type a symbol, e.g. `\to` for →, `\a` for α |
+
+`C-h m` in a Lean buffer lists every lean4-mode key.
+
 ### Editing & Refactoring
 
 | Key Binding | Description |
@@ -380,6 +393,12 @@ When you paste (`C-y`) in programming modes, code is automatically indented to m
    which pylsp
    which typescript-language-server
    ```
+
+### Lean Server Not Starting?
+
+1. **Check Emacs finds Lake:** `M-: (executable-find "lake")` should return a path under `~/.elan/bin`. The config adds `~/.elan/bin` when a `.lean` file first opens, if the directory exists.
+2. **Restart server:** `M-x lsp-workspace-restart` (Lean uses lsp-mode, not Eglot)
+3. **Build imports once:** `lake build` in the project root (for Mathlib, run `lake exe cache get` first), so the server does not compile imports itself
 
 ### Search is Slow?
 
