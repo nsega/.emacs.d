@@ -34,6 +34,7 @@
 ;;
 ;; Code Intelligence:
 ;; - Eglot: Built-in LSP client (Emacs 29+)
+;; - lsp-mode: Lean 4 only (lean4-mode's goal view needs it)
 ;; - Company: Auto-completion framework
 ;; - dumb-jump: Fallback navigation for non-LSP files
 ;;
@@ -1247,6 +1248,48 @@ Uses treesit-ready-p which verifies the grammar can be loaded."
 
 ;; For .gradle.kts files, use Kotlin mode (already configured above)
 ;; The "\\.kts\\'" pattern in kotlin configuration handles build.gradle.kts
+
+;; ============================================================
+;; Lean 4 Configuration
+;; ============================================================
+;; lean4-mode is not on MELPA, so it installs from git via `:vc'.
+;; Its goal view needs lsp-mode, so Lean uses lsp-mode; every other
+;; language stays on Eglot.  Nothing here loads until a .lean file opens.
+;; Requires: elan (https://github.com/leanprover/elan) for `lake' and `lean'.
+;; Goal view: C-c C-i (lean4-toggle-info).
+
+;; lean4-mode's dependencies, installed from MELPA before it
+(use-package lsp-mode :defer t)
+(use-package dash :defer t)
+(use-package magit-section :defer t)
+
+(defvar my/elan-bin-directory (expand-file-name "~/.elan/bin")
+  "Directory where elan installs `lake' and `lean'.")
+
+(defun my/lean4-add-elan-to-path ()
+  "Put `my/elan-bin-directory' on `exec-path' and PATH if it exists.
+A Dock-launched Emacs may not inherit it from the shell."
+  (let ((dir (directory-file-name my/elan-bin-directory)))
+    (when (file-directory-p dir)
+      (unless (member (file-name-as-directory dir)
+                      (mapcar #'file-name-as-directory exec-path))
+        (push dir exec-path))
+      (let ((path (or (getenv "PATH") "")))
+        (unless (member dir (mapcar #'directory-file-name
+                                    (split-string path path-separator t)))
+          (setenv "PATH" (if (equal path "") dir
+                           (concat dir path-separator path))))))))
+
+;; A failed first install (e.g. offline) warns instead of stopping init
+(condition-case-unless-debug err
+    (use-package lean4-mode
+      :vc (:url "https://github.com/leanprover-community/lean4-mode"
+           :rev :last-release)
+      :mode "\\.lean\\'"
+      :config
+      ;; Runs before lean4-mode starts `lake serve'
+      (my/lean4-add-elan-to-path))
+  (error (display-warning 'lean4-mode (error-message-string err) :error)))
 
 ;; ============================================================
 ;; Markdown Configuration

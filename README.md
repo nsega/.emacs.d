@@ -92,10 +92,21 @@ brew install pandoc       # Markdown preview
 | YAML       | yaml-ts-mode       | yaml-language-server (opt)     | `npm install -g yaml-language-server` |
 | JSON       | json-ts-mode       | -                              | (built-in) |
 | Markdown   | markdown-mode      | -                              | `brew install pandoc` (for preview) |
+| Lean 4     | lean4-mode         | `lake serve` (via lsp-mode)    | [elan](https://github.com/leanprover/elan) |
 
 **Auto-formatting on save:** TypeScript, TSX, YAML, and JSON files are automatically formatted on save using [apheleia](https://github.com/radian-software/apheleia) + [prettier](https://prettier.io/). Install: `npm install -g prettier`
 
 **Tree-sitter modes** (`*-ts-mode`) provide accurate syntax highlighting. Grammars install via `M-x treesit-install-language-grammar`.
+
+### Lean 4
+[lean4-mode](https://github.com/leanprover-community/lean4-mode) installs from git on first launch (it is not on MELPA). It runs on lsp-mode, which its goal view needs, so Lean uses lsp-mode while every other language stays on Eglot. Nothing Lean-related loads until a `.lean` file opens, and `~/.elan/bin` is added to `exec-path` and `PATH` then if it exists.
+
+| Key | Command | Description |
+|-----|---------|-------------|
+| `C-c C-i` | lean4-toggle-info | Toggle the goal view (goals and messages at point) |
+| `C-c C-d` | lean4-refresh-file-dependencies | Reload imports |
+
+See [USER_GUIDE.md](USER_GUIDE.md#lean-4-lean4-mode) for more keys.
 
 ### Terminal Integration
 - **vterm** - Full-featured terminal emulator
@@ -186,6 +197,9 @@ brew install kotlin-language-server
 ```bash
 npm install -g yaml-language-server
 ```
+
+#### Lean 4
+Install [elan](https://github.com/leanprover/elan), Lean's toolchain manager. It provides `lake` and `lean`; the server is `lake serve`, so there is nothing else to install. Each Lake project pins its Lean version in `lean-toolchain`, and elan fetches it on first use.
 
 ### 4. Install Tree-sitter Grammars (optional but recommended)
 
