@@ -1258,10 +1258,9 @@ Uses treesit-ready-p which verifies the grammar can be loaded."
 ;; Requires: elan (https://github.com/leanprover/elan) for `lake' and `lean'.
 ;; Goal view: C-c C-i (lean4-toggle-info).
 
-;; lean4-mode's dependencies, installed from MELPA before it
-(use-package lsp-mode :defer t)
-(use-package dash :defer t)
-(use-package magit-section :defer t)
+;; Installs lean4-mode's MELPA dependencies; a download that fails on a
+;; stale package index refreshes it once and retries
+(require 'lean-install (expand-file-name "lisp/lean-install" user-emacs-directory))
 
 (defvar my/elan-bin-directory (expand-file-name "~/.elan/bin")
   "Directory where elan installs `lake' and `lean'.")
@@ -1282,13 +1281,15 @@ A Dock-launched Emacs may not inherit it from the shell."
 
 ;; A failed first install (e.g. offline) warns instead of stopping init
 (condition-case-unless-debug err
-    (use-package lean4-mode
-      :vc (:url "https://github.com/leanprover-community/lean4-mode"
-           :rev :last-release)
-      :mode "\\.lean\\'"
-      :config
-      ;; Runs before lean4-mode starts `lake serve'
-      (my/lean4-add-elan-to-path))
+    (progn
+      (mapc #'my/lean4-package-install '(lsp-mode dash magit-section))
+      (use-package lean4-mode
+        :vc (:url "https://github.com/leanprover-community/lean4-mode"
+             :rev :last-release)
+        :mode "\\.lean\\'"
+        :config
+        ;; Runs before lean4-mode starts `lake serve'
+        (my/lean4-add-elan-to-path)))
   (error (display-warning 'lean4-mode (error-message-string err) :error)))
 
 ;; ============================================================
