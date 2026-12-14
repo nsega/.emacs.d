@@ -100,6 +100,7 @@ brew install pandoc       # Markdown preview
 
 ### Lean 4
 [lean4-mode](https://github.com/leanprover-community/lean4-mode) installs from git on first launch (it is not on MELPA). It runs on lsp-mode, which its goal view needs, so Lean uses lsp-mode while every other language stays on Eglot. Nothing Lean-related loads until a `.lean` file opens, and `~/.elan/bin` is added to `exec-path` and `PATH` then if it exists.
+If a MELPA dependency fails to download because Emacs's cached package index is stale, the install refreshes the index once and retries.
 
 | Key | Command | Description |
 |-----|---------|-------------|
