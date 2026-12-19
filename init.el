@@ -1457,6 +1457,15 @@ A Dock-launched Emacs may not inherit it from the shell."
 (use-package eat
   :commands eat)
 
+;; ============================================================
+;; Emacs Server
+;; ============================================================
+;; Once startup finishes, a graphical Emacs starts the server, so
+;; `emacsclient -n FILE' opens FILE in it without M-x server-start.
+;; Batch, daemon and terminal Emacs skip it, and so does any Emacs
+;; started while another one already serves.
+(require 'server-autostart (expand-file-name "lisp/server-autostart" user-emacs-directory))
+(add-hook 'emacs-startup-hook #'my/server-autostart)
 
 ;; Enable commands that Emacs disables by default
 (put 'set-goal-column 'disabled nil)

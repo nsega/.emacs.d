@@ -334,6 +334,8 @@ emacs -nw config.go
 emacs /path/to/project &
 ```
 
+**Opening files from a terminal:** GUI Emacs starts its server on its own at launch, so `emacsclient -n FILE` opens FILE in it with no `M-x server-start` (terminal Emacs does not start a server).
+
 ---
 
 ## Advanced Features
